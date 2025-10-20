@@ -280,45 +280,6 @@ class Scheduler(Processor):
                 pass
 
 
-    def needs_chunking(self, attr: str, data: Dict) -> bool:
-        """
-        Recursively analyses the data and identifies if the current level of data should be chunked.
-        This could happen if either isolate_attr marker in the current scope or recursively in any of sub-elements.
-
-        :param attr:    Name of attribute you want to check for chunking.
-        :param data:    Input dictionary to analyse.
-        """
-
-        attrs = single_or_plural(attr)
-        isolate_attrs = [f"isolate_{a}" for a in attrs]
-
-        if any(data[x] for x in isolate_attrs if x in data):
-            logger.debug(f"Got requirement to isolate {attr} in the current scope: {data}")
-            return True
-
-        next_attr = self.get_next_chunkable_attr(attr)
-
-        logger.debug(f"Found next attr {next_attr}, for {attr} from {data}")
-        # We are not yet lowest level going recursive
-        if next_attr:
-            for a in attrs:
-                current_vals = get_list_of_multiple_or_one_or_empty_from_dict(data, a)
-                logger.debug(f"For {a} got current_vals: {current_vals} from {data}. Analysing {next_attr}")
-
-                for val in current_vals:
-
-                    for name, subdata in val.items():
-                        logger.debug(f"Analysing {next_attr} in {subdata}")
-                        if not subdata:
-                            continue
-                        logger.debug(f"Going recursive for {next_attr} in {subdata}")
-                        if self.needs_chunking(next_attr, subdata):
-                            logger.debug(f"Returning True for {next_attr} from {subdata}")
-                            return True
-
-        return False
-
-
     def extract_job_from_payload(self, event: Dict):
         """ Parse and basically validate job from the event. """
 
@@ -412,39 +373,6 @@ class Scheduler(Processor):
     def sufficient_execution_time_left(self) -> bool:
         # FIXME this is a temporary solution. Should take remaining time from Context object.
         return (time.time() - self.st_time) < (300 - self.config['shutdown_period'])
-
-
-    def get_and_lock_queue_file(self) -> str:
-        """
-        Either take a new (recently created) file in local /tmp/, or download the version of queue file from S3.
-        We move the file in S3 to `locked_` by prefix state or simply upload the new one there in `locked_` state.
-
-        :return: Local path to the file.
-        """
-
-        if not os.path.isfile(self._local_queue_file):
-            try:
-                self.s3_client.download_file(Bucket=self._queue_bucket, Key=self._remote_queue_file,
-                                             Filename=self._local_queue_file)
-            except self.s3_client.exceptions.ClientError:
-                self.stats['non_existing_remote_queue'] += 1
-                logger.exception(f"Not found remote file to download")
-
-            else:
-                self.s3_client.copy_object(Bucket=self._queue_bucket,
-                                           CopySource=f"{self._queue_bucket}/{self._remote_queue_file}",
-                                           Key=self._remote_queue_locked_file)
-
-                self.s3_client.delete_object(Bucket=self._queue_bucket, Key=self._remote_queue_file)
-
-                logger.debug(f"Downloaded a copy of {self._local_queue_file} for processing "
-                             f"and moved the remote one to {self._remote_queue_locked_file}.")
-
-        # If the local file exists (means we have probably just created it). Then we upload it in `locked_` state.
-        else:
-            self.s3_client.upload_file(Filename=self._local_queue_file, Bucket=self._queue_bucket,
-                                       Key=self._remote_queue_locked_file)
-        return self._local_queue_file
 
 
     def upload_and_unlock_queue_file(self):

@@ -45,7 +45,7 @@ class InvalidJob(ValueError):
     pass
 
 
-class Scheduler(Processor):
+class Scheduler():
     """
     Scheduler is converting business jobs to one or multiple Worker tasks.
     """

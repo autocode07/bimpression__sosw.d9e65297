@@ -270,7 +270,6 @@ class Scheduler(Processor):
 
 
     def get_next_chunkable_attr(self, attr):
-        """ Return the next by order after `attr` chunkable attribute. """
 
         attrs = single_or_plural(attr)
         for a in attrs:
@@ -278,6 +277,7 @@ class Scheduler(Processor):
                 return self.chunkable_attrs[self.get_index_from_list(a, self.chunkable_attrs) + 1]
             except (IndexError, KeyError, TypeError, ValueError):
                 pass
+        """ Return the next by order after `attr` chunkable attribute. """
 
 
     def needs_chunking(self, attr: str, data: Dict) -> bool:

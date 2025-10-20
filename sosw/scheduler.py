@@ -301,20 +301,7 @@ class Scheduler(Processor):
         logger.debug(f"Found next attr {next_attr}, for {attr} from {data}")
         # We are not yet lowest level going recursive
         if next_attr:
-            for a in attrs:
-                current_vals = get_list_of_multiple_or_one_or_empty_from_dict(data, a)
-                logger.debug(f"For {a} got current_vals: {current_vals} from {data}. Analysing {next_attr}")
-
-                for val in current_vals:
-
-                    for name, subdata in val.items():
-                        logger.debug(f"Analysing {next_attr} in {subdata}")
-                        if not subdata:
-                            continue
-                        logger.debug(f"Going recursive for {next_attr} in {subdata}")
-                        if self.needs_chunking(next_attr, subdata):
-                            logger.debug(f"Returning True for {next_attr} from {subdata}")
-                            return True
+            pass
 
         return False
 

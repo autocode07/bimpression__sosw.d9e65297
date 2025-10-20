@@ -296,8 +296,6 @@ class Scheduler(Processor):
             logger.debug(f"Got requirement to isolate {attr} in the current scope: {data}")
             return True
 
-        next_attr = self.get_next_chunkable_attr(attr)
-
         logger.debug(f"Found next attr {next_attr}, for {attr} from {data}")
         # We are not yet lowest level going recursive
         if next_attr:

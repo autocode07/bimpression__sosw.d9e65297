@@ -23,7 +23,7 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
-class TaskManager(Processor):
+class TaskManager():
     """
     TaskManager is the core class used by most SOSW Lambdas. It handles all the operations with tasks thus
     the configuration of this Manager is essential during your SOSW implementation.

@@ -82,13 +82,14 @@ class Scheduler(Processor):
 
 
     def __init__(self, *args, **kwargs):
-
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
-
-        self.chunkable_attrs = list([x[0] for x in self.config['job_schema']['chunkable_attrs']])
-        assert not any(x.endswith('s') for x in self.chunkable_attrs), \
-            f"We do not currently support attributes that end with 's'. " \
-            f"In the config you should use singular form of attribute. Received from config: {self.chunkable_attrs}"
+    
+        # Extract chunkable attributes from job schema configuration
+        self.chunkable_attrs = [attr[0] for attr in self.config.get('job_schema', {}).get('chunkable_attrs', [])]
+    
+        # Initialize stats tracking
+        self.stats = defaultdict(int)
 
 
     def __call__(self, event):
